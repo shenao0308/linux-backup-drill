@@ -1,5 +1,7 @@
 # linux-backup-drill
 
+**English** | [简体中文](README.zh-CN.md)
+
 ![CI](https://github.com/shenao0308/linux-backup-drill/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.12%20stdlib%20only-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
