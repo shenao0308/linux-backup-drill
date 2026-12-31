@@ -1,0 +1,17 @@
+FROM alpine:3.21
+
+RUN apk add --no-cache \
+    bash \
+    coreutils \
+    gnupg \
+    openssh-client \
+    postgresql15-client \
+    python3 \
+    rsync \
+    sqlite \
+    tar
+
+WORKDIR /app
+COPY scripts/restore_drill.py /app/restore_drill.py
+
+ENTRYPOINT ["python3", "/app/restore_drill.py"]

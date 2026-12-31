@@ -1,0 +1,3 @@
+# Autonomous receiver-side retention (write-only sender cannot delete history)
+# Install to /etc/cron.d/backup-rx-prune (chmod 644)
+30 21 * * * backup-rx /usr/bin/find /srv/backups/primary-node -type f \( -name '*.tar.gpg' -o -name '*.sha256' \) -mtime +14 -delete

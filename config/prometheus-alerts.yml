@@ -1,0 +1,47 @@
+groups:
+  - name: backup_321_alerts
+    rules:
+      - alert: BackupExitNonZero
+        expr: backup_exit_code != 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Primary backup script failed on {{ $labels.instance }}"
+          description: "Last backup exited with code {{ $value }}."
+
+      - alert: BackupCoreStale
+        expr: (time() - backup_last_success_timestamp_seconds) > 93600
+        for: 15m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Core backup (incl. cross-AZ) stale on {{ $labels.instance }}"
+          description: "No successful core + cross-AZ backup in over 26 hours."
+
+      - alert: BackupCrossAZPushFailed
+        expr: backup_offsite_push_success == 0
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Cross-AZ encrypted backup push failed on {{ $labels.instance }}"
+          description: "Same-cloud cross-AZ replica did not receive the latest archive."
+
+      - alert: BackupCrossCloudPushFailed
+        expr: backup_cross_cloud_push_success == 0
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Cross-cloud backup push failed on {{ $labels.instance }}"
+          description: "Cross-cloud replica push failed while core/cross-AZ backup remained healthy."
+
+      - alert: BackupCrossCloudStale
+        expr: (time() - backup_cross_cloud_last_success_timestamp_seconds) > 180000
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Cross-cloud replica stale on {{ $labels.instance }}"
+          description: "Cross-cloud replica has not updated for over 50 hours."

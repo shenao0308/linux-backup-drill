@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Shell syntax & ShellCheck
+        run: |
+          bash -n scripts/backup.sh
+          bash -n scripts/setup-receiver.sh
+          bash -n scripts/restore-drill.sh
+          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+          shellcheck scripts/backup.sh scripts/setup-receiver.sh scripts/restore-drill.sh
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Mock isolated restore drill
+        run: |
+          python scripts/restore_drill.py --mock \
+            --report-json /tmp/mock-report.json \
+            --report-md /tmp/mock-report.md
+          cat /tmp/mock-report.md >> "$GITHUB_STEP_SUMMARY"

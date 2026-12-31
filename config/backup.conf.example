@@ -1,0 +1,46 @@
+# Copy to /etc/server-backup/backup.conf (chmod 644, contains no secrets)
+HOST_LABEL="primary-node"
+BACKUP_DIR="/var/backups/daily"
+STAGING_BASE="/var/backups/staging"
+GPG_HOME="/etc/server-backup/gpg-home"
+GPG_FPR_FILE="/etc/server-backup/gpg-recipient.fpr"
+
+# Replica 2: same-cloud cross-AZ receiver (required)
+OFFSITE_ENABLED="1"
+OFFSITE_TARGET="backup-rx@198.51.100.10:/"
+OFFSITE_SSH_KEY="/etc/server-backup/id_ed25519_backup"
+OFFSITE_KNOWN_HOSTS="/etc/server-backup/known_hosts"
+OFFSITE_TIMEOUT_SEC="180"
+OFFSITE_RETRIES="2"
+
+# Replica 3: cross-cloud cross-region receiver (decoupled timeout/retry/metrics)
+CROSS_CLOUD_ENABLED="1"
+CROSS_CLOUD_TARGET="backup-rx@203.0.113.20:/"
+CROSS_CLOUD_SSH_KEY="/etc/server-backup/id_ed25519_backup_cc"
+CROSS_CLOUD_KNOWN_HOSTS="/etc/server-backup/known_hosts_cc"
+CROSS_CLOUD_TIMEOUT_SEC="600"
+CROSS_CLOUD_RETRIES="2"
+CROSS_CLOUD_STRICT="0"
+
+# Optional S3/R2 compatible upload hook (requires rclone configured outside repo)
+S3_ENABLED="0"
+S3_REMOTE=""
+
+LOCAL_RETENTION_DAYS="7"
+TEXTFILE_DIR="/var/lib/node_exporter/textfile_collector"
+PROM_FILE="${TEXTFILE_DIR}/backup.prom"
+
+# Workload-specific paths (customize for your host)
+PG_CONTAINER="app-postgres"
+PG_USER="app"
+PG_DB="app"
+SQLITE_PATHS=()
+BOT_CONTAINER=""
+EXTRA_VOLUME_DIRS=()
+BACKUP_PATHS=(
+  /etc/ssh/sshd_config.d/
+  /etc/ufw/
+  /etc/docker/daemon.json
+  /etc/cron.d/server-auto-backup
+  /usr/local/bin/server-auto-backup.sh
+)
