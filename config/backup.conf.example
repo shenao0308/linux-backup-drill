@@ -35,7 +35,6 @@ PG_CONTAINER="app-postgres"
 PG_USER="app"
 PG_DB="app"
 SQLITE_PATHS=()
-BOT_CONTAINER=""
 EXTRA_VOLUME_DIRS=()
 BACKUP_PATHS=(
   /etc/ssh/sshd_config.d/
