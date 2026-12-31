@@ -45,7 +45,6 @@ PG_CONTAINER=""
 PG_USER="postgres"
 PG_DB="postgres"
 SQLITE_PATHS=()
-BOT_CONTAINER=""
 EXTRA_VOLUME_DIRS=()
 BACKUP_PATHS=()
 
@@ -260,7 +259,11 @@ if [[ "${#BACKUP_PATHS[@]}" -gt 0 ]]; then
   log "4/7 Archiving host & service configs..."
   EXISTING_PATHS=()
   for p in "${BACKUP_PATHS[@]}"; do
-    [[ -e "${p}" ]] && EXISTING_PATHS+=("${p}") || log "WARN: optional path missing: ${p}"
+    if [[ -e "${p}" ]]; then
+      EXISTING_PATHS+=("${p}")
+    else
+      log "WARN: optional path missing: ${p}"
+    fi
   done
   if [[ "${#EXISTING_PATHS[@]}" -gt 0 ]]; then
     tar_strict -czf "${STAGING_DIR}/server-assets.tar.gz" \
